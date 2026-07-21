@@ -1,11 +1,13 @@
 #include "main.h"
-#include "cmsis_os.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
 #include "config.h"
 #include "data_buffer.h"
 #include "spi_comm.h"
 #include "tasks.h"
 
-// Определение дескрипторов (глобальные)
+// Глобальные дескрипторы (определены здесь, объявлены в main.h)
 SPI_HandleTypeDef hspi1;
 DMA_HandleTypeDef hdma_spi1_tx;
 DMA_HandleTypeDef hdma_spi1_rx;
@@ -26,7 +28,7 @@ int main(void) {
     spi_comm_init();
     init_data_buffers();
 
-    // Создание задач
+    // Создание задач FreeRTOS
     xTaskCreate(vMasterTask, "Master", 256, NULL, 2, NULL);
     xTaskCreate(vSlaveTask,  "Slave",  256, NULL, 1, NULL);
 
@@ -34,7 +36,7 @@ int main(void) {
     while (1) {}  // никогда не достигается
 }
 
-// ---------- Ручная инициализация тактирования ----------
+// ---------- Ручная инициализация тактирования (пример для STM32F407) ----------
 void SystemClock_Config(void) {
     RCC_OscInitTypeDef RCC_OscInitStruct = {0};
     RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
@@ -124,7 +126,7 @@ void MX_DMA_Init(void) {
 // ---------- SPI ----------
 void MX_SPI1_Init(void) {
     hspi1.Instance = SPI1;
-    hspi1.Init.Mode = SPI_MODE_MASTER;   // или SPI_MODE_SLAVE
+    hspi1.Init.Mode = SPI_MODE_MASTER;   // или SPI_MODE_SLAVE при сборке для слейва
     hspi1.Init.Direction = SPI_DIRECTION_2LINES;
     hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
     hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;

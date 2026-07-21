@@ -3,7 +3,8 @@
 #include "data_buffer.h"
 #include "spi_comm.h"
 #include "crc.h"
-#include "cmsis_os.h"
+#include "FreeRTOS.h"
+#include "semphr.h"
 
 void protocol_master_exchange(void) {
     uint8_t *tx = get_master_tx_buffer();
@@ -15,7 +16,7 @@ void protocol_master_exchange(void) {
         uint32_t size = (offset + CHUNK_SIZE <= BLOCK_SIZE) ? CHUNK_SIZE : (BLOCK_SIZE - offset);
         spi_send_chunk(&tx[offset], &rx[offset], size);
         if (xSemaphoreTake(sem, pdMS_TO_TICKS(SPI_TIMEOUT_MS)) != pdTRUE) {
-            break; // тайм-аут
+            break;
         }
     }
 
@@ -23,15 +24,13 @@ void protocol_master_exchange(void) {
     set_master_crc_rx(recv_crc);
     uint16_t expected = get_slave_crc_tx();
     if (recv_crc != expected) {
-        // Ошибка – можно установить флаг
+        // ошибка – можно установить флаг
     }
 }
 
 void protocol_slave_update(void) {
     uint8_t *tx = get_slave_tx_buffer();
     for (uint32_t i = 0; i < BLOCK_SIZE; i++) {
-        tx[i] += 1;   // имитация новых данных
+        tx[i] += 1;
     }
-    // Пересчёт CRC (сохраняется в глобальной переменной)
-    // В реальном протоколе CRC должна передаваться в данных
 }

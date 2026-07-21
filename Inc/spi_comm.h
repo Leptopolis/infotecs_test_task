@@ -2,7 +2,8 @@
 #define SPI_COMM_H
 
 #include <stdint.h>
-#include "cmsis_os.h"
+#include "FreeRTOS.h"
+#include "semphr.h"
 
 void spi_comm_init(void);
 void spi_send_chunk(uint8_t *tx, uint8_t *rx, uint32_t size);

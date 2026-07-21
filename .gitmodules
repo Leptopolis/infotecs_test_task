@@ -1,0 +1,6 @@
+[submodule "Middlewares/STM32CubeF4"]
+	path = Middlewares/STM32CubeF4
+	url = https://github.com/STMicroelectronics/STM32CubeF4.git
+[submodule "test/googletest"]
+	path = test/googletest
+	url = https://github.com/google/googletest.git

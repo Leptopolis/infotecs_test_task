@@ -1,7 +1,8 @@
 #include "tasks.h"
 #include "config.h"
 #include "protocol.h"
-#include "cmsis_os.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 void vMasterTask(void *pvParameters) {
     TickType_t xLastWakeTime = xTaskGetTickCount();
